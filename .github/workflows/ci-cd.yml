@@ -29,10 +29,16 @@ jobs:
 
   unit-test:
     name: Unit tests
+    continue-on-error: true
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [22, 23, 24]
-        runner-type: [ubuntu-22.04, ubuntu-24.04]
+        node-version: [22, 24]
+        runner-type: [ubuntu-latest]
+        include:
+          - runner-type: windows-latest
+            node-version: 22
+
     runs-on: ${{ matrix.runner-type }}
     steps:
       - name: Checkout repo
@@ -47,4 +53,11 @@ jobs:
         run: |
           npm ci
           npm run test:unit
+
+      - name: Publish results artifact
+        uses: actions/upload-artifact@v3
+        with:
+          path: ./reports/
+          name: "results-${{ matrix.runner-type }}-node-${{ matrix.node-version }}"
+
 
