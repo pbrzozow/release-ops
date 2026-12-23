@@ -29,17 +29,22 @@ jobs:
 
   unit-test:
     name: Unit tests
-    continue-on-error: true
+    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
         node-version: [22, 24]
-        runner-type: [ubuntu-latest]
+        os: [ubuntu-latest, windows-latest]
+        experimental: [false]
         include:
-          - runner-type: windows-latest
-            node-version: 22
+          - os: ubuntu-latest
+            node-version: 26
+            experimental: true
+        exclude:
+          - os: windows-latest
+            node-version: 24
 
-    runs-on: ${{ matrix.runner-type }}
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -55,9 +60,10 @@ jobs:
           npm run test:unit
 
       - name: Publish results artifact
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           path: ./reports/
-          name: "results-${{ matrix.runner-type }}-node-${{ matrix.node-version }}"
+          name: "results-${{ matrix.os }}-node-${{ matrix.node-version }}"
 
 
