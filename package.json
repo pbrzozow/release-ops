@@ -1,0 +1,11 @@
+{
+  "name": "releaseops", "version": "1.0.0", "private": true, "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "start": "node src/server.mjs", "lint": "node scripts/lint.mjs",
+    "test": "npm run test:unit", "test:unit": "node scripts/test.mjs unit",
+    "test:integration": "node scripts/test.mjs integration", "build": "node scripts/build.mjs",
+    "digest": "node scripts/digest.mjs", "deploy": "node scripts/deploy.mjs", "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {"@releaseops/policy": "file:vendor/releaseops-policy-1.0.0.tgz"}
+}

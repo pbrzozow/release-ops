@@ -1,0 +1,11 @@
+import {cp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {inspectBundle} from './lib.mjs';
+const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+const sha = process.env.BUILD_SHA || '0'.repeat(40);
+if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('BUILD_SHA must be a 40-character lowercase commit SHA');
+await rm('dist', {recursive:true, force:true});
+await mkdir('dist/node_modules/@releaseops', {recursive:true});
+await cp('src', 'dist/src', {recursive:true});
+await cp('node_modules/@releaseops/policy', 'dist/node_modules/@releaseops/policy', {recursive:true, dereference:true});
+await writeFile('dist/release.json', JSON.stringify({version:pkg.version, sha}, null, 2) + '\n');
+console.log(JSON.stringify(await inspectBundle('dist'), null, 2));

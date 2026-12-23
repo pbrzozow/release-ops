@@ -1,0 +1,14 @@
+import {mkdir, writeFile} from 'node:fs/promises';
+import {timingSafeEqual} from 'node:crypto';
+import {inspectBundle, sha256} from './lib.mjs';
+const [target, bundle = 'dist'] = process.argv.slice(2);
+if (!['staging', 'production'].includes(target)) throw new Error('Target must be staging or production');
+const {DEPLOY_TOKEN, DEPLOY_TOKEN_SHA256, EXPECTED_SHA, EXPECTED_DIGEST} = process.env;
+if (!DEPLOY_TOKEN || DEPLOY_TOKEN.length < 16 || !/^[a-f0-9]{64}$/.test(DEPLOY_TOKEN_SHA256 || '') || !timingSafeEqual(Buffer.from(sha256(DEPLOY_TOKEN)), Buffer.from(DEPLOY_TOKEN_SHA256))) throw new Error('Deployment credentials rejected');
+const metadata = await inspectBundle(bundle);
+if (metadata.sha !== EXPECTED_SHA || metadata.digest !== EXPECTED_DIGEST) throw new Error('Artifact integrity or commit mismatch');
+if (target === 'production' && process.env.RELEASE_TAG !== `v${metadata.version}`) throw new Error('Production requires a matching release tag');
+const receipt = {...metadata, target, deploymentId: sha256(`${target}:${metadata.sha}:${metadata.digest}`).slice(0,20)};
+await mkdir('deployments', {recursive:true});
+await writeFile(`deployments/${target}.json`, JSON.stringify(receipt, null, 2) + '\n');
+console.log(`Simulated ${target} deployment ${receipt.deploymentId}`);
