@@ -5,11 +5,16 @@ on:
       - opened
       - ready_for_review
       - reopened
+      - synchronize
   push:
     branches:
-      - main
+      - master
       - develop
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
