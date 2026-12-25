@@ -71,4 +71,21 @@ jobs:
           path: ./reports/
           name: "results-${{ matrix.os }}-node-${{ matrix.node-version }}"
 
+  integration-test:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    container:
+      image: node:22-bookworm
+      env:
+        REDIS_HOST: redis
+    services:
+      redis:
+        image: redis:7-alpine
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
+      - name: Run tests
+        run: |
+          npm ci
+          npm run test:integration
