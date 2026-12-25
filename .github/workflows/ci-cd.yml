@@ -69,7 +69,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           path: ./reports/
-          name: "results-${{ matrix.os }}-node-${{ matrix.node-version }}"
+          name: "results-unit-${{ matrix.os }}-node-${{ matrix.node-version }}"
 
   integration-test:
     name: Integration Tests
@@ -81,6 +81,7 @@ jobs:
     services:
       redis:
         image: redis:7-alpine
+        options: --health-cmd redis-cli ping
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -89,3 +90,24 @@ jobs:
         run: |
           npm ci
           npm run test:integration
+
+      - name: Publish results artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          path: ./reports/
+          name: "results-integration"
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    outputs:
+      image-name: "${{ steps.build-app-image.outputs.image-name }}"
+    steps:
+      - name: Build Docker image
+        id: build-app-image
+        run: |
+          image_name="releaseops:${{ github.sha }}"
+          echo "image-name=$image_name" >> "$GITHUB_OUTPUT"
+          docker build -t $image_name .
+      
