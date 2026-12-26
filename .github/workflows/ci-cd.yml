@@ -116,7 +116,7 @@ jobs:
 
       - name: Push Docker image to GHCR registry
         run: |
-          namespace="${{ github.repository_owner_id }}"
-          image="${{ steps.build-app-image.outputs }}"
+          namespace="${{ github.repository_owner }}"
+          image="${{ steps.build-app-image.outputs.image-name }}"
           docker push ghcr.io/$namespace/$image
       
