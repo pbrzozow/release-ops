@@ -81,7 +81,7 @@ jobs:
     services:
       redis:
         image: redis:7-alpine
-        options: --health-cmd redis-cli ping
+        options: --health-cmd "redis-cli ping"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
