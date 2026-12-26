@@ -113,4 +113,10 @@ jobs:
           image_name="releaseops:${{ github.sha }}"
           echo "image-name=$image_name" >> "$GITHUB_OUTPUT"
           docker build -t $image_name .
+
+      - name: Push Docker image to GHCR registry
+        run: |
+          namespace="${{ github.repository_owner_id }}"
+          image="${{ steps.build-app-image.outputs }}"
+          docker push ghcr.io/$namespace/$image
       
