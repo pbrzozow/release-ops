@@ -104,6 +104,9 @@ jobs:
     outputs:
       image-name: "${{ steps.build-app-image.outputs.image-name }}"
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
       - name: Build Docker image
         id: build-app-image
         run: |
