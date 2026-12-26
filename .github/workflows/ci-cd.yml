@@ -124,4 +124,6 @@ jobs:
           registry_image=$registry/$namespace/$image
           docker tag $image $registry_image
           docker push $registry_image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
