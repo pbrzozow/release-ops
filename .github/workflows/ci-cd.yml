@@ -103,6 +103,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       image-name: "${{ steps.build-app-image.outputs.image-name }}"
+    permissions:
+      packages: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -122,6 +124,4 @@ jobs:
           registry_image=$registry/$namespace/$image
           docker tag $image $registry_image
           docker push $registry_image
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
